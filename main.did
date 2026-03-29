@@ -1,0 +1,74 @@
+type http_request_result = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type http_header = 
+ record {
+   name: text;
+   value: text;
+ };
+type TransformationOutput = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type TransformationInput = 
+ record {
+   context: blob;
+   response: http_request_result;
+ };
+type Res_2 = 
+ variant {
+   err: text;
+   ok;
+ };
+type Res_1 = 
+ variant {
+   err: text;
+   ok: AnalysisRecord;
+ };
+type Res = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type AnalysisStatus = 
+ variant {
+   completed;
+   failed;
+   pending;
+   processing;
+ };
+type AnalysisResults = 
+ record {
+   bugs: text;
+   complexity: text;
+   improvements: text;
+   summary: text;
+ };
+type AnalysisRecord = 
+ record {
+   completedAt: opt int;
+   createdAt: int;
+   errorMessage: opt text;
+   id: text;
+   repoName: text;
+   repoUrl: text;
+   results: opt AnalysisResults;
+   status: AnalysisStatus;
+   userId: principal;
+ };
+service : {
+  deleteAnalysis: (id: text) -> (Res_2);
+  getAdminPrincipal: () -> (opt principal) query;
+  getAnalysis: (id: text) -> (Res_1) query;
+  getHistory: () -> (vec AnalysisRecord) query;
+  setAdmin: (p: principal) -> ();
+  setGeminiApiKey: (key: text) -> ();
+  setGithubToken: (token: text) -> ();
+  submitAnalysis: (repoUrl: text) -> (Res);
+  transform: (input: TransformationInput) -> (TransformationOutput) query;
+}
